@@ -2,7 +2,7 @@ module github.com/corrupt952/tmuxist
 
 go 1.21.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/google/subcommands v1.2.0
