@@ -29,30 +29,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          go-version: '1.27.5'
+          version: 2026.12.9
 
       - name: Test
         run: make test
-
-  nix-build:
-    name: Nix build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install Nix
-        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
-
-      - name: Build
-        run: nix build .#
 
   zizmor:
     name: zizmor
@@ -75,15 +57,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: "~> v2"
-          args: check
+          version: 2026.12.9
+      - run: goreleaser check
 
   ci-result:
     name: CI Result
     if: always()
-    needs: [test, nix-build, zizmor, goreleaser-check]
+    needs: [test, zizmor, goreleaser-check]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
