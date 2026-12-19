@@ -7,27 +7,28 @@ You can define tmux session in `.tmuxist.yaml` (or `.tmuxist.yml`, `tmuxist.toml
 
 ## Installation
 
+### mise
+
+```sh
+mise use -g github:corrupt952/tmuxist
+```
+
+mise checks the download against the digest GitHub reports for the release asset and verifies its GitHub artifact attestation.
+
 ### Manual
 
-Download tar.gz on [Latest release](https://github.com/corrupt952/tmuxist/releases/latest).
+Download tar.gz on [Latest release](https://github.com/corrupt952/tmuxist/releases/latest). Archives from 1.3.1 onward carry a build provenance attestation; verify one with the GitHub CLI before installing it:
+
+```sh
+gh attestation verify --repo corrupt952/tmuxist tmuxist_1.3.4_linux_arm64.tar.gz
+```
+
+Archives are named `tmuxist_<version>_<os>_<arch>.tar.gz`, where `<os>` is `linux` or `darwin` and `<arch>` is `amd64` or `arm64`.
 
 ### go install
 
 ```sh
 go install github.com/corrupt952/tmuxist@latest
-```
-
-### Nix
-
-```sh
-# Run without installing (builds current main)
-nix run github:corrupt952/tmuxist -- --help
-
-# Install into your profile
-nix profile install github:corrupt952/tmuxist
-
-# Pin to a release tag or any commit (available from the tag after this feature is released)
-nix profile install github:corrupt952/tmuxist/vX.Y.Z
 ```
 
 ## Commands
@@ -333,3 +334,14 @@ DEBUG = "app:*"
 [[windows.panes]]
 command = "npm run dev"
 ```
+
+## Development
+
+```sh
+mise install
+make test
+```
+
+[mise](https://mise.jdx.dev) provides `go` and `goreleaser` at the versions pinned in [`mise.toml`](mise.toml). [`mise.lock`](mise.lock) records each tool's checksum and provenance, and CI and releases install from it.
+
+Releases are cut by pushing a `vMAJOR.MINOR.PATCH` tag on a commit of `main` whose CI passed; [`.github/workflows/release.yaml`](.github/workflows/release.yaml) checks those three, runs [GoReleaser](https://goreleaser.com) to build a draft release, checks that the built binary reports the tag's version, attests the archives and then publishes the release. A tag with a suffix such as `v1.4.0-rc.1` is published as a pre-release.
