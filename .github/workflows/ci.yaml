@@ -64,7 +64,7 @@ jobs:
 
   ci-result:
     name: CI Result
-    if: always()
+    if: ${{ always() }}
     needs: [test, zizmor, goreleaser-check]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
